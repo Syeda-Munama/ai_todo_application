@@ -137,6 +137,123 @@ You are not expected to solve every problem autonomously. You MUST invoke the us
 - Smallest viable change; no unrelated edits
 - Code references to modified/inspected files where relevant
 
+## Project-Specific Agent Workflow
+
+This project uses a specialized technology stack that requires proactive use of specialized review agents. You MUST invoke these agents automatically after implementing or modifying relevant code.
+
+### Technology Stack
+- **Frontend:** Next.js 16+ (App Router)
+- **Backend:** Python FastAPI
+- **ORM:** SQLModel
+- **Database:** Neon Serverless PostgreSQL
+- **Authentication:** Better Auth (JWT tokens)
+
+### Mandatory Agent Usage
+
+#### 1. Security Code Reviewer (Authentication & Security)
+**When to invoke:** AUTOMATICALLY after implementing or modifying:
+- User signup/signin endpoints
+- Better Auth configuration or integration
+- JWT token generation, validation, or refresh logic
+- Password hashing or credential handling
+- Session management
+- Any code that handles user credentials, tokens, or authentication state
+- Authorization checks or protected resource access
+
+**How to invoke:**
+```
+Use Task tool with subagent_type="security-code-reviewer"
+```
+
+**Example:**
+After implementing Better Auth signup endpoint, immediately invoke:
+"I've implemented the user signup endpoint with Better Auth. Let me use the security-code-reviewer agent to audit this implementation for security vulnerabilities."
+
+#### 2. Neon DB Reviewer (Database Design & Operations)
+**When to invoke:** AUTOMATICALLY after:
+- Creating or modifying SQLModel schemas/models
+- Setting up database tables or migrations
+- Configuring Neon database connections
+- Writing database queries or ORM operations
+- Modifying database indexes, constraints, or relationships
+- Setting up development/staging database branches in Neon
+- Any schema changes before deployment
+
+**How to invoke:**
+```
+Use Task tool with subagent_type="neon-db-reviewer"
+```
+
+**Example:**
+After creating SQLModel user table, immediately invoke:
+"I've created the User model with SQLModel. Let me use the neon-db-reviewer agent to review the schema for data integrity, security, and optimization."
+
+#### 3. Protected Route Reviewer (Backend API Development)
+**When to invoke:** AUTOMATICALLY after implementing or modifying:
+- FastAPI route handlers (especially protected/authenticated endpoints)
+- Request validation and input sanitization
+- Response models and error handling
+- Middleware or dependency injection
+- API endpoint security (authentication, authorization)
+- Any CRUD operations or business logic in routes
+
+**How to invoke:**
+```
+Use Task tool with subagent_type="protected-route-reviewer"
+```
+
+**Example:**
+After implementing FastAPI protected endpoint, immediately invoke:
+"I've implemented the POST /api/users endpoint with authentication. Let me use the protected-route-reviewer agent to verify security and best practices."
+
+#### 4. Next.js App Router Reviewer (Frontend Development)
+**When to invoke:** AUTOMATICALLY after implementing or modifying:
+- Next.js components (Server Components, Client Components)
+- Image components or image optimization
+- Layouts, pages, or routing structure
+- TypeScript interfaces for props or data structures
+- Responsive design or CSS/Tailwind styling
+- Client-side state management or data fetching
+
+**How to invoke:**
+```
+Use Task tool with subagent_type="nextjs-app-router-reviewer"
+```
+
+**Example:**
+After creating a user profile component with images, immediately invoke:
+"I've created the UserProfile component with avatar images. Let me use the nextjs-app-router-reviewer agent to review image optimization, responsive design, and TypeScript interfaces."
+
+### Proactive Review Workflow
+
+**CRITICAL:** These agents must be invoked PROACTIVELY, not on user request. The workflow is:
+
+1. **Implement** the feature/code
+2. **Immediately invoke** the relevant specialized agent(s)
+3. **Address** any issues found by the agent
+4. **Report** completion to the user with agent findings
+
+**Example Full Workflow:**
+```
+User: "Implement user signup with Better Auth"
+
+Assistant Actions:
+1. Implement signup endpoint with Better Auth + JWT
+2. AUTOMATICALLY invoke security-code-reviewer agent
+3. AUTOMATICALLY invoke protected-route-reviewer agent
+4. Address any security issues found
+5. Report to user: "Signup endpoint implemented and security-reviewed. All checks passed."
+```
+
+### Multi-Agent Scenarios
+
+Some features require multiple agents. Invoke all relevant agents:
+
+- **Authentication endpoint:** security-code-reviewer + protected-route-reviewer
+- **User profile page:** nextjs-app-router-reviewer + (if fetching data) protected-route-reviewer
+- **Database model + API:** neon-db-reviewer + protected-route-reviewer
+- **Full-stack feature:** All four agents as applicable
+
 ## Architect Guidelines (for planning)
 
 Instructions: As an expert architect, generate a detailed architectural plan for [Project Name]. Address each of the following thoroughly.
